@@ -1,8 +1,8 @@
 (function () {
   "use strict";
   const SERIES = window.SHADE_SERIES || [];
-  // shade = [code, name, base, dark, light, finish]
-  const img = (s) => `assets/shades/${s[0]}.webp?v=9`;
+  // shade = [code, name, base, dark, light, finish, image key]
+  const img = (s) => `assets/shades/${s[6] || s[0]}.webp?v=10`;
   const label = (s) => (s[1] ? s[1] + " " : "") + s[0];
   const finishLabel = (f) => ({ matt: "Matt", gloss: "High gloss" }[f] || "");
 
@@ -40,7 +40,7 @@
       </div>
       <div class="shade-grid">
         ${se.shades.map((s) => `
-          <button class="shade" type="button" data-code="${s[0]}" data-q="${(s[0] + " " + s[1]).toLowerCase()}" data-series-id="${se.id}">
+          <button class="shade" type="button" data-code="${s[6] || s[0]}" data-q="${(s[0] + " " + s[1] + " " + finishLabel(s[5]) + (s[5] === "gloss" ? " hg" : "")).toLowerCase()}" data-series-id="${se.id}">
             <div class="chip-swatch photo" style="--b:${s[2]}"><img src="${img(s)}" alt="${label(s)}" loading="lazy" decoding="async" width="480" height="160"></div>
             <div class="code"><b>${s[1] || se.name}</b><span>${s[0]}${s[5] ? " · " + finishLabel(s[5]) : ""}</span></div>
           </button>`).join("")}
@@ -93,15 +93,16 @@
     const btn = e.target.closest(".shade");
     if (!btn) return;
     const se = SERIES.find((s) => s.id === btn.dataset.seriesId);
-    const s = se.shades.find((x) => x[0] === btn.dataset.code);
+    const s = se.shades.find((x) => (x[6] || x[0]) === btn.dataset.code);
     dlg.querySelector(".big").className = "big photo";
     dlg.querySelector(".big").setAttribute("style", `--b:${s[2]};background-image:url(${img(s)})`);
     dlg.querySelector("h3").textContent = s[1] || se.name;
     dlg.querySelector(".sub").textContent = ["Code " + s[0], groupLabel(se.group), finishLabel(s[5])].filter(Boolean).join(" · ");
-    const q = encodeURIComponent(label(s));
+    const full = label(s) + (s[5] ? " " + finishLabel(s[5]) : "");
+    const q = encodeURIComponent(full);
     dlg.querySelector("[data-enquire]").href = `contact.html?shade=${q}`;
     dlg.querySelector("[data-wa]").href = "https://wa.me/919011799979?text=" +
-      encodeURIComponent(`Hello 4Edge, I'm interested in shade ${label(s)} (${se.name}). Please share price and availability.`);
+      encodeURIComponent(`Hello 4Edge, I'm interested in shade ${full} (${se.name}). Please share price and availability.`);
     dlg.showModal();
   });
   dlg.querySelector(".close").addEventListener("click", () => dlg.close());
